@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشروعك - تعلم أساسيات المشروعات الصغيرة في مصر</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase SDK (v9 compatible via CDN) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js">
+    </script>
+</head>
+<body>
+    <div id="app">
+        <!-- ===== شاشة تسجيل الدخول ===== -->
+        <section id="page-login" class="page active">
+            <div class="login-overlay"></div>
+            <div class="login-container">
+                <div class="login-card">
+                    <div class="login-icon">🚀</div>
+                    <h1>مشروعك</h1>
+                    <p class="login-subtitle">دليلك الشامل لبدء مشروعك الصغير في مصر</p>
+
+                    <!-- تبويبات الدخول -->
+                    <div class="login-tabs">
+                        <button class="login-tab active" id="tab-login" onclick="switchLoginTab('login')">تسجيل الدخول</button>
+                        <button class="login-tab" id="tab-signup" onclick="switchLoginTab('signup')">إنشاء حساب جديد</button>
+                    </div>
+
+                    <!-- نموذج تسجيل الدخول -->
+                    <form id="login-form" class="login-form active">
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" id="login-email" placeholder="أدخل بريدك الإلكتروني" required>
+                        </div>
+                        <div class="form-group">
+                            <label>كلمة المرور</label>
+                            <input type="password" id="login-password" placeholder="أدخل كلمة المرور" required>
+                        </div>
+                        <button type="submit" class="btn-primary">تسجيل الدخول</button>
+                        <div class="login-error" id="login-error"></div>
+                    </form>
+
+                    <!-- نموذج إنشاء حساب -->
+                    <form id="signup-form" class="login-form">
+                        <div class="form-group">
+                            <label>الاسم بالكامل</label>
+                            <input type="text" id="signup-name" placeholder="ادخل اسمك" required>
+                        </div>
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" id="signup-email" placeholder="أدخل بريدك الإلكتروني" required>
+                        </div>
+                        <div class="form-group">
+                            <label>كلمة المرور (6 أحرف على الأقل)</label>
+                            <input type="password" id="signup-password" placeholder="أدخل كلمة المرور" minlength="6" required>
+                        </div>
+                        <button type="submit" class="btn-primary">إنشاء الحساب وابدأ</button>
+                        <div class="login-error" id="signup-error"></div>
+                    </form>
+
+                    <p class="login-hint" id="login-hint">بياناتك آمنة ومحفوظة في السحابة — تقدر تتابع من أي جهاز</p>
+                    <div id="firebase-status" class="firebase-status"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== شاشة اختيار السن ===== -->
+        <section id="page-age" class="page">
+            <div class="age-container">
+                <div class="age-card">
+                    <h2>مرحباً بك 👋</h2>
+                    <p class="age-desc">اختر فئتك العمرية لنخصص لك التجربة المناسبة</p>
+                    <div class="age-options" id="age-options">
+                        <button class="age-btn" data-age="أقل من 18">
+                            <span class="age-icon">🧑‍🎓</span>
+                            <span class="age-label">أقل من 18 سنة</span>
+                        </button>
+                        <button class="age-btn" data-age="18-25">
+                            <span class="age-icon">🧑‍💼</span>
+                            <span class="age-label">18 - 25 سنة</span>
+                        </button>
+                        <button class="age-btn" data-age="26-35">
+                            <span class="age-icon">👨‍💻</span>
+                            <span class="age-label">26 - 35 سنة</span>
+                        </button>
+                        <button class="age-btn" data-age="36-45">
+                            <span class="age-icon">👨‍🏫</span>
+                            <span class="age-label">36 - 45 سنة</span>
+                        </button>
+                        <button class="age-btn" data-age="أكثر من 45">
+                            <span class="age-icon">👨‍🔧</span>
+                            <span class="age-label">أكثر من 45 سنة</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== لوحة التحكم (الكورس) ===== -->
+        <section id="page-dashboard" class="page">
+            <aside id="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-logo">
+                        <span class="logo-icon">🚀</span>
+                        <span class="logo-text">مشروعك</span>
+                    </div>
+                    <div class="user-badge" id="user-badge"></div>
+                </div>
+
+                <div class="progress-summary">
+                    <div class="progress-header">
+                        <span>التقدم</span>
+                        <span id="progress-text">0 / 30</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-percent" id="progress-percent">0%</div>
+                </div>
+
+                <div class="sidebar-search">
+                    <input type="text" id="lesson-search" placeholder="ابحث عن درس...">
+                </div>
+
+                <nav class="lesson-nav" id="lesson-list">
+                    <!-- يتم التوليد عبر JS -->
+                </nav>
+
+                <div class="sidebar-footer">
+                    <button class="btn-logout" onclick="logout()">تسجيل الخروج</button>
+                </div>
+            </aside>
+
+            <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+            <main id="main-area">
+                <header class="main-header">
+                    <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <h2 id="main-title">مرحباً بك في دورة المشروعات الصغيرة</h2>
+                </header>
+
+                <div class="lesson-content" id="lesson-content">
+                    <!-- يتم التوليد عبر JS -->
+                </div>
+            </main>
+        </section>
+
+        <!-- ===== شاشة الشهادة ===== -->
+        <section id="page-certificate" class="page">
+            <div class="certificate-wrapper">
+                <div class="certificate-actions-top">
+                    <button class="btn-back" onclick="goToDashboard()">← العودة للدروس</button>
+                </div>
+                <div class="certificate-card" id="certificate-card">
+                    <div class="cert-border">
+                        <div class="cert-badge">🏆</div>
+                        <h1>شهادة إتمام</h1>
+                        <p class="cert-certify">تشهد منصة <strong>مشروعك</strong> بأن</p>
+                        <h2 class="cert-name" id="cert-name">................</h2>
+                        <p class="cert-certify">قد أتم بنجاح دورة</p>
+                        <h3 class="cert-course">أساسيات المشروعات الصغيرة في مصر</h3>
+                        <p class="cert-desc">وقد أتقن المهارات الأساسية لبدء وإدارة مشروعه الصغير بنجاح</p>
+                        <div class="cert-footer">
+                            <div class="cert-date">
+                                <span>تاريخ الإصدار</span>
+                                <span id="cert-date"></span>
+                            </div>
+                            <div class="cert-id">
+                                <span>رقم الشهادة</span>
+                                <span id="cert-id"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="certificate-actions">
+                    <button class="btn-primary" onclick="downloadCertificate()">📥 تحميل الشهادة</button>
+                    <button class="btn-secondary" onclick="printCertificate()">🖨️ طباعة</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== رسالة منبثقة ===== -->
+        <div class="modal-overlay" id="modal-overlay" onclick="closeModal()"></div>
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 id="modal-title"></h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+
+        <!-- ===== إشعارات ===== -->
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+
+    <!-- إعدادات Firebase (عدل الملف بإعدادات مشروعك) -->
+    <script src="firebase-config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
